@@ -80,7 +80,9 @@ DOWNLOADS = {
             "https://chromedriver.storage.googleapis.com/87.0.4280.88/chromedriver_mac64.zip",
 
         "ffmpeg":
-            "https://evermeet.cx/ffmpeg/getrelease/zip",
+            # evermeet.cx no longer serves downloads; this wheel (a zip archive)
+            # contains the same author's static x86_64 FFmpeg 9.0.2 build.
+            "https://files.pythonhosted.org/packages/9a/ba/3fec33193ac1ac28eb1a096d753955fa1db6cb09affc9eb935f3f6abbb2f/imageio_ffmpeg-0.8.2-py3-none-macosx_10_13_x86_64.whl",
 
         "flash":
             "https://github.com/darktohka/clean-flash-builds/releases/download/v1.53/ChineseFlash-PPAPI-PepperFlashPlayer.zip",
@@ -370,7 +372,7 @@ def install_ffmpeg(temp_dir: Path) -> None:
 
     url = URLS["ffmpeg"]
 
-    if url.endswith(".zip") or url.endswith("/zip"):
+    if url.endswith((".zip", ".whl")):
         archive = temp_dir / "ffmpeg.zip"
     else:
         archive = temp_dir / "ffmpeg.tar.xz"
@@ -390,12 +392,17 @@ def install_ffmpeg(temp_dir: Path) -> None:
         else "ffmpeg"
     )
 
-    ffmpeg = find_file(temp_dir, executable)
+    ffmpeg = find_file(
+        temp_dir,
+        "ffmpeg-macos-*" if SYSTEM == "Darwin" else executable,
+    )
 
     bin_dir = FFMPEG_DIR / "bin"
     bin_dir.mkdir(parents=True, exist_ok=True)
 
-    shutil.copy2(ffmpeg, bin_dir / ffmpeg.name)
+    installed = bin_dir / executable
+    shutil.copy2(ffmpeg, installed)
+    installed.chmod(0o755)
 
     console.print("[green]FFmpeg installed[/green]")
 
